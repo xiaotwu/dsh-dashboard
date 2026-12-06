@@ -6,7 +6,7 @@ A DeepSeek Harness plugin that adds **Settings → Profile**: your profile and y
 
 | Tab | What you see |
 |---|---|
-| **Profile** | Nickname, handle, bio and avatar — click the name to rename, click or drop an image on the avatar. Lifetime tokens, peak day, longest task and streaks, each with a micro chart. A Daily / Weekly / Total activity calendar, a 24-hour rhythm clock and weekday bars, a model donut with reasoning-effort split, a treemap of the tools you call, and showcase sites. |
+| **Profile** | Nickname, handle, bio and avatar. They follow your DeepSeek account until you set your own (signed out: `user` with a gray avatar); click the name to rename, click or drop an image on the avatar to upload one, clear or remove to go back. Lifetime tokens, peak day, longest task and streaks, each with a micro chart. A Daily / Weekly / Total activity calendar, a 24-hour rhythm clock and weekday bars, a model donut with reasoning-effort split, a treemap of the tools you call, and showcase sites. |
 | **Usage** | DeepSeek balance and bonus credit in any of 14 currencies, with a converted total. Last-7-day figures with change against the previous week. Stacked trend by feature or model, token composition with cache-hit gauge, 12-week columns, top conversations, tool calls and replies by model. |
 
 Charts animate in as they scroll into view, numbers count up, and everything respects *Reduce motion*.

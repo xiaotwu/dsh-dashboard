@@ -1,6 +1,6 @@
 {
   "name": "dsh-dashboard",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Profile and usage dashboard for DeepSeek Harness: tokens, streaks, rhythm, models, tools and balance across every conversation, in Settings → Profile",
   "type": "module",
   "main": "lib/index.js",

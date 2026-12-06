@@ -66,6 +66,7 @@ test('profile patches are validated', () => {
   assert.throws(() => sanitize({ avatar: { type: 'image', src: 'javascript:alert(1)' } }))
   assert.throws(() => sanitize({ sites: [{ title: 'x', url: 'file:///etc/passwd' }] }))
   assert.deepEqual(sanitize({ avatar: null }), { avatar: null })
+  assert.throws(() => sanitize({ avatar: { type: 'preset', id: 1 } }))
 })
 
 test('exchange rates: convert, and fall back to the built-in table when offline', async () => {
