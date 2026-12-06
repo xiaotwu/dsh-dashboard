@@ -1,0 +1,60 @@
+{
+  "name": "dsh-dashboard",
+  "version": "0.3.0",
+  "description": "Profile and usage dashboard for DeepSeek Harness: tokens, streaks, rhythm, models, tools and balance across every conversation, in Settings → Profile",
+  "type": "module",
+  "main": "lib/index.js",
+  "license": "MIT",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.15"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4.0.0 <5"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/cordis": {
+      "optional": true
+    }
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xiaotwu/dsh-dashboard.git"
+  },
+  "homepage": "https://github.com/xiaotwu/dsh-dashboard",
+  "bugs": {
+    "url": "https://github.com/xiaotwu/dsh-dashboard/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "dashboard",
+    "usage",
+    "profile"
+  ]
+}

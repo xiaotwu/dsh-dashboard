@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · DeepSeek Harness (dev preview)</title>
+<style>
+  /* Stand-ins for DSH's design tokens so the page renders as it will inside Settings. */
+  body { --dsw-alias-bg-base: #ffffff; --dsw-alias-bg-layer-1: #ffffff; --dsw-alias-bg-layer-3: #ffffff; --dsw-alias-bg-module-platform: #f2f3f5;
+    --dsw-alias-label-primary: #18191b; --dsw-alias-label-secondary: #50535a; --dsw-alias-label-tertiary: #8b8f97; --dsw-alias-label-primary-inverted: #fff;
+    --dsw-alias-border-l2: rgba(15,20,30,.08); --dsw-alias-border-l3: rgba(15,20,30,.12); --dsw-alias-border-l4: rgba(15,20,30,.16);
+    --dsw-alias-interactive-bg-hover: rgba(15,20,30,.05); --dsw-alias-settings-card-fill: #f7f8fa; --dsw-alias-settings-card-stroke: rgba(15,20,30,.06);
+    --dsw-alias-brand-primary: #4d6bfe; --dsw-alias-state-business-primary: #4d6bfe; --dsw-alias-button-primary-fill: #18191b; --dsw-alias-button-primary-hover: #33353a;
+    --dsw-alias-tooltip-bg: rgba(24,25,27,.94); --dsw-alias-tooltip-label: #fff; --dsw-alias-toast-bg: rgba(24,25,27,.94); --dsw-alias-toast-label: #fff;
+    --dsw-alias-bg-mask-1: rgba(0,0,0,.3); --dsw-radius-md: 8px; --nav: #f7f8fa;
+    margin: 0; font: 13px/20px -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-base); }
+  body[data-ds-dark-theme] { --dsw-alias-bg-base: #17181b; --dsw-alias-bg-layer-1: #212226; --dsw-alias-bg-layer-3: #1b1c1f; --dsw-alias-bg-module-platform: #26272b;
+    --dsw-alias-label-primary: #eceef2; --dsw-alias-label-secondary: #b5b8c0; --dsw-alias-label-tertiary: #7f838c; --dsw-alias-label-primary-inverted: #17181b;
+    --dsw-alias-border-l2: rgba(255,255,255,.08); --dsw-alias-border-l3: rgba(255,255,255,.12); --dsw-alias-border-l4: rgba(255,255,255,.16);
+    --dsw-alias-interactive-bg-hover: rgba(255,255,255,.06); --dsw-alias-settings-card-fill: #1f2023; --dsw-alias-settings-card-stroke: rgba(255,255,255,.06);
+    --dsw-alias-brand-primary: #6d86ff; --dsw-alias-button-primary-fill: #eceef2; --dsw-alias-button-primary-hover: #d6d9df; --nav: #131416; color-scheme: dark; }
+  .win { display: grid; grid-template-columns: 220px 1fr; height: 100vh; }
+  nav { background: var(--nav); border-right: .5px solid var(--dsw-alias-border-l2); padding: 44px 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+  nav a { display: flex; align-items: center; gap: 9px; padding: 6px 10px; border-radius: 8px; color: var(--dsw-alias-label-secondary); text-decoration: none; }
+  nav a.on { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); font-weight: 500; }
+  nav a i { width: 16px; height: 16px; border-radius: 4px; background: var(--dsw-alias-border-l3); }
+  nav .dev { margin-top: auto; display: grid; gap: 6px; padding: 10px; border-radius: 10px; background: var(--dsw-alias-bg-module-platform); font-size: 12px; color: var(--dsw-alias-label-tertiary); }
+  nav .dev button { font: inherit; padding: 4px 8px; border-radius: 6px; border: .5px solid var(--dsw-alias-border-l4); background: transparent; color: var(--dsw-alias-label-primary); cursor: pointer; }
+  main { overflow-y: auto; padding: 40px 48px; }
+</style>
+</head>
+<body>
+<div class="win">
+  <nav>
+    <a><i></i>General</a><a><i></i>Account</a><a class="on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>Profile</a>
+    <a><i></i>Models</a><a><i></i>Plugins</a><a><i></i>Pets</a><a><i></i>Computer Use</a>
+    <div class="dev">Dev preview
+      <button id="theme">Toggle dark</button>
+      <button id="lang">Toggle 中文</button>
+    </div>
+  </nav>
+  <main><div id="page"></div></main>
+</div>
+<script>
+  // Minimal stand-in for DSH's module loader: run the factory, but mount the page directly (no React).
+  window.__ModuleLoader__ = { load: ({ factory }) => { window.dashboardModule = factory(() => { throw new Error('require is not available in the dev preview') }) } }
+  if (matchMedia('(prefers-color-scheme: dark)').matches) document.body.setAttribute('data-ds-dark-theme', '')
+  document.getElementById('theme').onclick = () => document.body.toggleAttribute('data-ds-dark-theme')
+  document.getElementById('lang').onclick = () => { document.documentElement.lang = document.documentElement.lang === 'en' ? 'zh-CN' : 'en' }
+</script>
+<script src="/lib/client.js"></script>
+<script>
+  const m = window.dashboardModule
+  const style = document.createElement('style'); style.textContent = m.STYLES; document.head.append(style)
+  // A signed-in account with a wallet, so the Balance cards can be checked.
+  const account = async () => ({ profile: null, balance: { status: 'ready', value: [{ currency: 'CNY', balance: '128.4600' }], bonusWallets: [{ currency: 'CNY', balance: '10.00' }] } })
+  m.mount(document.getElementById('page'), { account })
+</script>
+</body>
+</html>
