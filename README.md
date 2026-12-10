@@ -1,5 +1,7 @@
 # DeepSeek Harness Dashboard
 
+**English** | [简体中文](README.zh-CN.md)
+
 A DeepSeek Harness plugin that adds **Settings → Profile**: your profile and your usage across every conversation, drawn in DSH's own design tokens so it follows the app's light/dark theme and its language (English / 简体中文).
 
 ## Features
@@ -62,7 +64,7 @@ Optional, in your profile's `cordis.patch.yml`:
 
 ```
 lib/index.js     Host (Cordis) plugin: authenticated routes /api/dashboard/{stats,profile,rates}
-lib/sources.js   Session logs via sessionQuery or files (zstd JSONL), with the summary cache
+lib/sources.js   Session logs read from files (zstd JSONL), sessionQuery as backup, with the summary cache
 lib/stats.js     Pure folds: one session → summary, all summaries → dashboard payload
 lib/profile.js   Profile overrides, validated
 lib/rates.js     Exchange rates: fetch, cache, fallback
