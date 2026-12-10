@@ -19,13 +19,13 @@ Charts animate in as they scroll into view, numbers count up, and everything res
 | Messages | `user/message` events you wrote (`source.kind = "user"`); injected context is not counted. |
 | Tasks | `turn/start` → `turn/end`: longest and average. |
 | Rhythm | Tokens by local hour and weekday. |
-| Features | Subagents: `delegationDepth > 0`. Automations: sessions started by something other than you. Chats: the rest. |
-| Tools | `tool/call` names, grouped (Computer Use, Terminal, Files, Web, Images, Agents, Skills, MCP, Planning, Other). |
+| Features | Subagents: `delegationDepth > 0`. Automations: sessions that ran turns without a message from you (injected context such as time or skills doesn't count). Chats: the rest. |
+| Tools | `tool/call` names, grouped (Code, Computer Use, Terminal, Files, Web, Images, Agents, Skills, MCP, Planning, Other). |
 | Reasoning | `request/header` → `config.reasoningEffort`, counted per reply. |
 | Account | DSH's account service (`remote.account.getProfile` / `getBalance`): default nickname and picture, balance and bonus wallets. |
 | Exchange rates | [open.er-api.com](https://open.er-api.com) (keyless, USD base), cached for 12 hours, with a built-in table as fallback. Only the rates are requested — no account or usage data leaves your computer. |
 
-Sessions are read through the host's `sessionQuery` service (inherited events of forked sessions skipped), or from `~/.dsh/sessions` when it is not mounted. Each session's summary is cached by its log file's size and modification time, so the page re-reads only conversations that changed.
+Each session's durable log in `~/.dsh/sessions` is read directly and its summary cached by the file's size and modification time, so the page re-reads only conversations that changed; the host's `sessionQuery` service lists sessions and covers any without a log file there. Events a forked session inherited from its parent are not counted again.
 
 ## Install
 

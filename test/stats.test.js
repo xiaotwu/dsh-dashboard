@@ -58,6 +58,11 @@ test('tool groups', () => {
   assert.equal(toolGroup('mcp__x__bash').key, 'mcp')
   assert.equal(toolGroup('str_replace_editor').key, 'files')
   assert.equal(toolGroup('frobnicate').key, 'other')
+  assert.equal(toolGroup('run_code').key, 'code')
+  assert.equal(toolGroup('read_image').key, 'images')
+  assert.equal(toolGroup('send_message').key, 'agents')
+  assert.equal(toolGroup('working_directory').key, 'files')
+  assert.equal(toolGroup('read').key, 'files')
 })
 
 test('profile patches are validated', () => {
@@ -78,4 +83,70 @@ test('exchange rates: convert, and fall back to the built-in table when offline'
   const r = await src.get()
   assert.equal(r.source, 'builtin')
   assert.equal(r.rates.CNY, BUILTIN.rates.CNY)
+})
+
+test('session files are keyed by their folder name, which is the session id, and cached by stamp', async () => {
+  const { mkdtemp, mkdir, writeFile, rm, readFile } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { SessionSource, indexSessionFiles } = await import('../lib/sources.js')
+  const dir = await mkdtemp(join(tmpdir(), 'dshd-'))
+  try {
+    const id = 'session-11111111-2222-3333-4444-555555555555'
+    await mkdir(join(dir, 'ws', id), { recursive: true })
+    const lines = [{ type: 'session', id, createdAt: T0 }, ev('user/message', T0, { source: { kind: 'user' } }), ev('assistant/message', T0, { turn: 1, step: 1, usage: usage(10, 5) })]
+    await writeFile(join(dir, 'ws', id, 'session.v4.jsonl'), lines.map(l => JSON.stringify(l)).join('\n') + '\n')
+    assert.deepEqual([...(await indexSessionFiles(dir)).keys()], [id])
+    let reads = 0
+    // sessionQuery lists the same id the file carries; the file is read once, then served from the cache.
+    const query = { listSessions: async () => [{ header: { id }, live: true }], readSession: async () => { reads++; throw new Error('not used') } }
+    const src = new SessionSource({ sessionsDir: dir, cacheFile: join(dir, 'cache.json'), sessionQuery: () => query, log: {} })
+    const [a] = await src.summaries()
+    assert.equal(a.id, id)
+    assert.equal(Object.values(a.days)[0].tokens, 15)
+    assert.equal(reads, 0)
+    const cache = JSON.parse(await readFile(join(dir, 'cache.json'), 'utf8'))
+    assert.ok(cache.sessions[id]?.stamp)
+  } finally { await rm(dir, { recursive: true, force: true }) }
+})
+
+test('a torn last zstd frame keeps the frames before it', async () => {
+  const zlib = await import('node:zlib')
+  if (typeof zlib.zstdCompressSync !== 'function') return
+  const { decodeLog } = await import('../lib/sources.js')
+  const f1 = zlib.zstdCompressSync(Buffer.from(JSON.stringify({ type: 'session', id: 'x' }) + '\n'))
+  const f2 = zlib.zstdCompressSync(Buffer.from(JSON.stringify({ type: 'turn/start' }) + '\n'))
+  const events = decodeLog(Buffer.concat([f1, f2.subarray(0, f2.length - 3)]))
+  assert.deepEqual(events.map(e => e.type), ['session'])
+})
+
+test('classification: injected context is not a trigger; names like constructor count normally', () => {
+  const chat = summarizeSession({ id: 'c' }, [ev('user/message', T0, { source: { kind: 'time-context' } }), ev('user/message', T0, { source: { kind: 'user' } }), ev('turn/start', T0, { turn: 1 }), ev('turn/end', T0 + 1, { turn: 1 })])
+  const auto = summarizeSession({ id: 'a' }, [ev('user/message', T0, { source: { kind: 'schedule' } }), ev('turn/start', T0, { turn: 1 }), ev('turn/end', T0 + 1, { turn: 1 })])
+  const agg = aggregate([chat, auto])
+  assert.deepEqual(agg.sessions.map(s => s.feature).sort(), ['automations', 'chats'])
+  const odd = summarizeSession({ id: 'o' }, [ev('tool/call', T0, { name: 'constructor' }), ev('tool/call', T0, { name: '__proto__' }), ev('assistant/message', T0, { turn: 1, step: 1, message: { source: { model: 'toString' } }, usage: usage(1, 1) })])
+  assert.equal(odd.tools.constructor, 1)
+  assert.equal(odd.days[dayKey(T0)].models.toString, 2)
+})
+
+test('profile updates are serialized', async () => {
+  const { mkdtemp, rm } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { ProfileStore } = await import('../lib/profile.js')
+  const dir = await mkdtemp(join(tmpdir(), 'dshd-'))
+  try {
+    const store = new ProfileStore(join(dir, 'p.json'))
+    await Promise.all([store.update({ name: 'A' }), store.update({ visibility: 'public' }), store.update({ bio: 'hi' })])
+    assert.deepEqual(await store.get(), { name: 'A', visibility: 'public', bio: 'hi' })
+  } finally { await rm(dir, { recursive: true, force: true }) }
+})
+
+test('rates: a failed fetch is not retried for a while', async () => {
+  const { RateSource } = await import('../lib/rates.js')
+  let calls = 0
+  const src = new RateSource({ file: '/nonexistent-dir/rates.json', fetch: async () => { calls++; throw new Error('offline') }, log: {} })
+  await src.get(); await src.get(); await src.get()
+  assert.equal(calls, 1)
 })
